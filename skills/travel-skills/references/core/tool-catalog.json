@@ -1,0 +1,6121 @@
+{
+  "generated_at": "2026-07-21T14:33:32Z",
+  "service_version": "0.1.0",
+  "source": {
+    "base_url": "https://travel.lambdua.com",
+    "openapi_url": "https://travel.lambdua.com/openapi.json"
+  },
+  "tools": [
+    {
+      "name": "ask_ctrip",
+      "description": "向携程问道 Agent 提交自包含自然语言需求，返回 L4 Markdown 导购原文。不做结构化抽取；价格与库存以平台详情为准。",
+      "http_path": "/api/v1/tools/ask_ctrip",
+      "request_schema": {
+        "$ref": "#/schemas/AskCtripInput"
+      },
+      "response_schema": {
+        "$ref": "#/schemas/AskCtripResponse"
+      },
+      "domain": "inventory"
+    },
+    {
+      "name": "ask_meituan",
+      "description": "向美团酒旅 Agent 提交自包含自然语言需求，返回 L4 Markdown 导购原文。不做结构化抽取；价格与库存以平台详情为准。",
+      "http_path": "/api/v1/tools/ask_meituan",
+      "request_schema": {
+        "$ref": "#/schemas/AskMeituanInput"
+      },
+      "response_schema": {
+        "$ref": "#/schemas/AskMeituanResponse"
+      },
+      "domain": "inventory"
+    },
+    {
+      "name": "geo_distance",
+      "description": "距离测量：直线/驾车/步行（高德，GCJ-02）。",
+      "http_path": "/api/v1/tools/geo_distance",
+      "request_schema": {
+        "$ref": "#/schemas/DistanceInput"
+      },
+      "response_schema": {
+        "$ref": "#/schemas/TypedToolEnvelope_DistanceInput_DistanceItem_"
+      },
+      "domain": "geo"
+    },
+    {
+      "name": "geo_geocode",
+      "description": "地理编码：地址文本 → GCJ-02 坐标与行政区信息（高德）。",
+      "http_path": "/api/v1/tools/geo_geocode",
+      "request_schema": {
+        "$ref": "#/schemas/GeocodeInput"
+      },
+      "response_schema": {
+        "$ref": "#/schemas/TypedToolEnvelope_GeocodeInput_GeocodeItem_"
+      },
+      "domain": "geo"
+    },
+    {
+      "name": "geo_reverse_geocode",
+      "description": "逆地理编码：GCJ-02 坐标 → 地址与行政区（高德）。",
+      "http_path": "/api/v1/tools/geo_reverse_geocode",
+      "request_schema": {
+        "$ref": "#/schemas/ReverseGeocodeInput"
+      },
+      "response_schema": {
+        "$ref": "#/schemas/TypedToolEnvelope_ReverseGeocodeInput_ReverseGeocodeItem_"
+      },
+      "domain": "geo"
+    },
+    {
+      "name": "geo_route",
+      "description": "路径规划：驾车/步行/公交/骑行，距离与耗时（高德，GCJ-02）。",
+      "http_path": "/api/v1/tools/geo_route",
+      "request_schema": {
+        "$ref": "#/schemas/RouteInput"
+      },
+      "response_schema": {
+        "$ref": "#/schemas/TypedToolEnvelope_RouteInput_RouteItem_"
+      },
+      "domain": "geo"
+    },
+    {
+      "name": "geo_search_poi",
+      "description": "POI 关键词搜索，返回 GCJ-02 坐标与地址（高德）。",
+      "http_path": "/api/v1/tools/geo_search_poi",
+      "request_schema": {
+        "$ref": "#/schemas/PoiSearchInput"
+      },
+      "response_schema": {
+        "$ref": "#/schemas/TypedToolEnvelope_PoiSearchInput_PoiItem_"
+      },
+      "domain": "geo"
+    },
+    {
+      "name": "search_flights",
+      "description": "查询机票航班与参考票价。默认瀑布：飞猪 → 携程问道（单份 envelope）；mode=fanout 或 providers≥2 时并行多提供方返回 envelopes[]，不做跨提供方最低价裁定。返回候选含 jump_url 分佣/详情跳转；价格与库存以平台详情为准。",
+      "http_path": "/api/v1/tools/search_flights",
+      "request_schema": {
+        "$ref": "#/schemas/SearchFlightsInput"
+      },
+      "response_schema": {
+        "anyOf": [
+          {
+            "$ref": "#/schemas/TypedToolEnvelope_FlightQuery_FlightItem_"
+          },
+          {
+            "$ref": "#/schemas/TypedFanOutResult_FlightFanOutQuery_TypedToolEnvelope_FlightFanOutQuery__FlightItem__"
+          }
+        ],
+        "title": "Response Invoke Search Flights"
+      },
+      "domain": "inventory"
+    },
+    {
+      "name": "search_food_attractions",
+      "description": "查询美食与景点候选。默认瀑布：飞猪 → 美团 ask → 高德发现（单份 envelope）；mode=fanout 或 providers≥2 时并行多提供方返回 envelopes[]，不做跨提供方最低价裁定。价格与库存以平台详情为准。",
+      "http_path": "/api/v1/tools/search_food_attractions",
+      "request_schema": {
+        "$ref": "#/schemas/SearchFoodAttractionsInput"
+      },
+      "response_schema": {
+        "anyOf": [
+          {
+            "$ref": "#/schemas/TypedToolEnvelope_FoodAttractionQuery_FoodAttractionItem_"
+          },
+          {
+            "$ref": "#/schemas/TypedFanOutResult_FoodAttractionFanOutQuery_TypedToolEnvelope_FoodAttractionFanOutQuery__FoodAttractionItem__"
+          }
+        ],
+        "title": "Response Invoke Search Food Attractions"
+      },
+      "domain": "inventory"
+    },
+    {
+      "name": "search_hotels",
+      "description": "查询酒店与参考房价。默认瀑布：飞猪 → 高德发现 → 美团 ask（单份 envelope）；mode=fanout 或 providers≥2 时并行多提供方返回 envelopes[]，不做跨提供方最低价裁定。返回候选含 detail_url/jump_url 跳转；价格与库存以平台详情为准。",
+      "http_path": "/api/v1/tools/search_hotels",
+      "request_schema": {
+        "$ref": "#/schemas/SearchHotelsInput"
+      },
+      "response_schema": {
+        "anyOf": [
+          {
+            "$ref": "#/schemas/TypedToolEnvelope_HotelQuery_HotelItem_"
+          },
+          {
+            "$ref": "#/schemas/TypedFanOutResult_HotelFanOutQuery_TypedToolEnvelope_HotelFanOutQuery__HotelItem__"
+          }
+        ],
+        "title": "Response Invoke Search Hotels"
+      },
+      "domain": "inventory"
+    },
+    {
+      "name": "search_trains",
+      "description": "查询火车票车次与参考余票/票价。默认 12306→飞猪瀑布（单份 envelope）；mode=fanout 或 providers≥2 时并行多提供方返回 envelopes[]，不做跨提供方最低价裁定。仅查询，不订票/占座/候补；余票与价格以平台详情为准。",
+      "http_path": "/api/v1/tools/search_trains",
+      "request_schema": {
+        "$ref": "#/schemas/SearchTrainsInput"
+      },
+      "response_schema": {
+        "anyOf": [
+          {
+            "$ref": "#/schemas/TypedToolEnvelope_TrainQuery_TrainItem_"
+          },
+          {
+            "$ref": "#/schemas/TypedFanOutResult_TrainFanOutQuery_TypedToolEnvelope_TrainFanOutQuery__TrainItem__"
+          }
+        ],
+        "title": "Response Invoke Search Trains"
+      },
+      "domain": "inventory"
+    },
+    {
+      "name": "xhs_ask_ai",
+      "description": "向小红书「点点 AI」提问，获取 AI 回答及引用笔记完整数据。",
+      "http_path": "/api/v1/tools/xhs_ask_ai",
+      "request_schema": {
+        "$ref": "#/schemas/AskXhsAiInput"
+      },
+      "response_schema": {
+        "$ref": "#/schemas/TypedToolEnvelope_AskXhsAiInput_AskXhsAiItem_"
+      },
+      "domain": "ugc"
+    },
+    {
+      "name": "xhs_get_note_comments",
+      "description": "获取小红书笔记评论（一级评论 + 子回复）。",
+      "http_path": "/api/v1/tools/xhs_get_note_comments",
+      "request_schema": {
+        "$ref": "#/schemas/GetNoteCommentsInput"
+      },
+      "response_schema": {
+        "$ref": "#/schemas/TypedToolEnvelope_NoteCommentsQuery_Comment_"
+      },
+      "domain": "ugc"
+    },
+    {
+      "name": "xhs_get_note_detail",
+      "description": "获取小红书笔记详情（标题、正文、图片、互动数、发布信息等）。",
+      "http_path": "/api/v1/tools/xhs_get_note_detail",
+      "request_schema": {
+        "$ref": "#/schemas/GetNoteDetailInput"
+      },
+      "response_schema": {
+        "$ref": "#/schemas/TypedToolEnvelope_GetNoteDetailInput_GetNoteDetailOutput_"
+      },
+      "domain": "ugc"
+    },
+    {
+      "name": "xhs_get_user_profile",
+      "description": "获取小红书用户主页信息（昵称、简介、粉丝数、最近笔记等）。",
+      "http_path": "/api/v1/tools/xhs_get_user_profile",
+      "request_schema": {
+        "$ref": "#/schemas/GetUserProfileInput"
+      },
+      "response_schema": {
+        "$ref": "#/schemas/TypedToolEnvelope_GetUserProfileInput_GetUserProfileOutput_"
+      },
+      "domain": "ugc"
+    },
+    {
+      "name": "xhs_search_note",
+      "description": "搜索小红书笔记，返回结构化列表。",
+      "http_path": "/api/v1/tools/xhs_search_note",
+      "request_schema": {
+        "$ref": "#/schemas/SearchNoteInput"
+      },
+      "response_schema": {
+        "$ref": "#/schemas/TypedToolEnvelope_SearchNoteQuery_SearchNote_"
+      },
+      "domain": "ugc"
+    }
+  ],
+  "schemas": {
+    "AskCtripInput": {
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "title": "Prompt",
+          "description": "自包含的自然语言旅行需求（如「2026-08-15 上海到北京机票推荐」）。勿注入 JSON schema 或固定标题模板。"
+        }
+      },
+      "type": "object",
+      "required": [
+        "prompt"
+      ],
+      "title": "AskCtripInput"
+    },
+    "AskCtripResponse": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/AskCtripInput"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/NoStructuredItem"
+          },
+          "type": "array",
+          "maxItems": 0,
+          "title": "Items"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "AskCtripResponse"
+    },
+    "AskMeituanInput": {
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "minLength": 1,
+          "title": "Prompt",
+          "description": "自包含的自然语言旅行需求（如「上海外滩附近五星级酒店，预算每晚 1000」）。勿注入 JSON schema 或固定标题模板。"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "City",
+          "description": "城市上下文（可选，透传美团上游 --city）"
+        },
+        "origin_query": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Origin Query",
+          "description": "用户原始问句（可选）；默认与 prompt 相同"
+        }
+      },
+      "type": "object",
+      "required": [
+        "prompt"
+      ],
+      "title": "AskMeituanInput"
+    },
+    "AskMeituanResponse": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/AskMeituanInput"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/NoStructuredItem"
+          },
+          "type": "array",
+          "maxItems": 0,
+          "title": "Items"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "AskMeituanResponse"
+    },
+    "AskXhsAiInput": {
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "title": "Prompt",
+          "description": "用户问题"
+        },
+        "conversation_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Conversation Id",
+          "description": "对话 ID，None=新对话；有值=连续对话（追问上一轮）"
+        }
+      },
+      "type": "object",
+      "required": [
+        "prompt"
+      ],
+      "title": "AskXhsAiInput",
+      "description": "ask_xhs_ai 入参。"
+    },
+    "AskXhsAiItem": {
+      "properties": {
+        "conversation_id": {
+          "type": "string",
+          "title": "Conversation Id"
+        },
+        "message_id": {
+          "type": "string",
+          "title": "Message Id"
+        },
+        "question": {
+          "type": "string",
+          "title": "Question"
+        },
+        "elements": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/schemas/MarkdownElement"
+              },
+              {
+                "$ref": "#/schemas/SparkElement"
+              }
+            ]
+          },
+          "type": "array",
+          "title": "Elements"
+        },
+        "referenced_notes": {
+          "items": {
+            "$ref": "#/schemas/ReferencedNote"
+          },
+          "type": "array",
+          "title": "Referenced Notes"
+        },
+        "all_note_ids": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "All Note Ids"
+        },
+        "meta": {
+          "$ref": "#/schemas/AskXhsAiMeta"
+        }
+      },
+      "type": "object",
+      "required": [
+        "conversation_id",
+        "message_id",
+        "question",
+        "elements",
+        "referenced_notes",
+        "all_note_ids",
+        "meta"
+      ],
+      "title": "AskXhsAiItem"
+    },
+    "AskXhsAiMeta": {
+      "properties": {
+        "total_notes_claimed": {
+          "type": "string",
+          "title": "Total Notes Claimed",
+          "description": "AI 声称总结的笔记数（原文格式，如 '88篇笔记生成'）"
+        },
+        "ai_assistant_name": {
+          "type": "string",
+          "title": "Ai Assistant Name",
+          "description": "AI 助手名称"
+        },
+        "ai_assistant_avatar": {
+          "type": "string",
+          "title": "Ai Assistant Avatar",
+          "description": "AI 助手头像 URL"
+        },
+        "share_link": {
+          "type": "string",
+          "title": "Share Link",
+          "description": "分享链接"
+        },
+        "has_more_sources": {
+          "type": "boolean",
+          "title": "Has More Sources",
+          "description": "是否还有更多引用来源"
+        }
+      },
+      "type": "object",
+      "required": [
+        "total_notes_claimed",
+        "ai_assistant_name",
+        "ai_assistant_avatar",
+        "share_link",
+        "has_more_sources"
+      ],
+      "title": "AskXhsAiMeta",
+      "description": "AI 回答元信息。"
+    },
+    "Comment": {
+      "properties": {
+        "comment_id": {
+          "type": "string",
+          "title": "Comment Id",
+          "description": "评论 ID"
+        },
+        "user": {
+          "$ref": "#/schemas/CommentUser",
+          "description": "评论者信息"
+        },
+        "content": {
+          "type": "string",
+          "title": "Content",
+          "description": "评论内容"
+        },
+        "like_count": {
+          "type": "integer",
+          "minimum": 0.0,
+          "title": "Like Count",
+          "description": "点赞数"
+        },
+        "ip_location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ip Location",
+          "description": "IP 属地"
+        },
+        "publish_time": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Publish Time",
+          "description": "发布时间（ISO8601）"
+        },
+        "sub_replies": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/schemas/SubReply"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sub Replies",
+          "description": "子回复列表（无子回复时为 null）"
+        }
+      },
+      "type": "object",
+      "required": [
+        "comment_id",
+        "user",
+        "content",
+        "like_count"
+      ],
+      "title": "Comment",
+      "description": "一级评论。"
+    },
+    "CommentUser": {
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "title": "User Id",
+          "description": "用户 ID"
+        },
+        "name": {
+          "type": "string",
+          "title": "Name",
+          "description": "昵称"
+        },
+        "avatar_url": {
+          "type": "string",
+          "title": "Avatar Url",
+          "description": "头像 URL"
+        }
+      },
+      "type": "object",
+      "required": [
+        "user_id",
+        "name",
+        "avatar_url"
+      ],
+      "title": "CommentUser",
+      "description": "评论用户信息。"
+    },
+    "DistanceInput": {
+      "properties": {
+        "origins": {
+          "type": "string",
+          "title": "Origins",
+          "description": "起点，\"经度,纬度\"；多点用 | 分隔"
+        },
+        "destination": {
+          "type": "string",
+          "title": "Destination",
+          "description": "终点，\"经度,纬度\""
+        },
+        "distance_type": {
+          "type": "integer",
+          "title": "Distance Type",
+          "description": "测距类型：0 直线 / 1 驾车 / 3 步行（对应高德 type；勿用参数名 type，以免客户端 JSON Schema 关键字冲突）",
+          "default": 1
+        }
+      },
+      "type": "object",
+      "required": [
+        "origins",
+        "destination"
+      ],
+      "title": "DistanceInput"
+    },
+    "DistanceItem": {
+      "properties": {
+        "origin_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Origin Id"
+        },
+        "dest_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Dest Id"
+        },
+        "distance": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Distance"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration"
+        }
+      },
+      "type": "object",
+      "title": "DistanceItem"
+    },
+    "EvidenceLevel": {
+      "type": "string",
+      "enum": [
+        "L1",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "title": "EvidenceLevel",
+      "description": "证据分级（CONTEXT / 企划书 L1–L4）。"
+    },
+    "FlightFanOutQuery": {
+      "properties": {
+        "origin": {
+          "type": "string",
+          "title": "Origin"
+        },
+        "destination": {
+          "type": "string",
+          "title": "Destination"
+        },
+        "date": {
+          "type": "string",
+          "title": "Date"
+        },
+        "back_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Back Date"
+        },
+        "journey_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Journey Type"
+        },
+        "max_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Max Price"
+        },
+        "sort_type": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sort Type"
+        },
+        "mode": {
+          "type": "string",
+          "const": "fanout",
+          "title": "Mode"
+        },
+        "providers": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Providers"
+        }
+      },
+      "type": "object",
+      "required": [
+        "origin",
+        "destination",
+        "date",
+        "mode",
+        "providers"
+      ],
+      "title": "FlightFanOutQuery"
+    },
+    "FlightItem": {
+      "properties": {
+        "flight_no": {
+          "type": "string",
+          "title": "Flight No"
+        },
+        "airline": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Airline"
+        },
+        "origin": {
+          "type": "string",
+          "title": "Origin"
+        },
+        "destination": {
+          "type": "string",
+          "title": "Destination"
+        },
+        "from_airport": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "From Airport"
+        },
+        "to_airport": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "To Airport"
+        },
+        "from_airport_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "From Airport Code"
+        },
+        "to_airport_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "To Airport Code"
+        },
+        "depart_at": {
+          "type": "string",
+          "title": "Depart At"
+        },
+        "arrive_at": {
+          "type": "string",
+          "title": "Arrive At"
+        },
+        "duration_minutes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration Minutes"
+        },
+        "cabin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cabin"
+        },
+        "price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Price"
+        },
+        "journey_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Journey Type"
+        },
+        "jump_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Jump Url"
+        }
+      },
+      "type": "object",
+      "required": [
+        "flight_no",
+        "origin",
+        "destination",
+        "depart_at",
+        "arrive_at"
+      ],
+      "title": "FlightItem"
+    },
+    "FlightQuery": {
+      "properties": {
+        "origin": {
+          "type": "string",
+          "title": "Origin"
+        },
+        "destination": {
+          "type": "string",
+          "title": "Destination"
+        },
+        "date": {
+          "type": "string",
+          "title": "Date"
+        },
+        "back_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Back Date"
+        },
+        "journey_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Journey Type"
+        },
+        "max_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Max Price"
+        },
+        "sort_type": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sort Type"
+        }
+      },
+      "type": "object",
+      "required": [
+        "origin",
+        "destination",
+        "date"
+      ],
+      "title": "FlightQuery"
+    },
+    "FoodAttractionFanOutQuery": {
+      "properties": {
+        "city_name": {
+          "type": "string",
+          "title": "City Name"
+        },
+        "keyword": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Keyword"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Category"
+        },
+        "poi_level": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Poi Level"
+        },
+        "mode": {
+          "type": "string",
+          "const": "fanout",
+          "title": "Mode"
+        },
+        "providers": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Providers"
+        }
+      },
+      "type": "object",
+      "required": [
+        "city_name",
+        "mode",
+        "providers"
+      ],
+      "title": "FoodAttractionFanOutQuery"
+    },
+    "FoodAttractionItem": {
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Name"
+        },
+        "poi_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Poi Id"
+        },
+        "address": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Address"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Category"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Description"
+        },
+        "latitude": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Latitude"
+        },
+        "longitude": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Longitude"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Location"
+        },
+        "jump_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Jump Url"
+        },
+        "price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Price"
+        },
+        "ticket_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ticket Name"
+        },
+        "free_poi_status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Free Poi Status"
+        },
+        "poi_level": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Poi Level"
+        },
+        "main_pic": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Main Pic"
+        },
+        "cityname": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cityname"
+        },
+        "adname": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Adname"
+        }
+      },
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "title": "FoodAttractionItem"
+    },
+    "FoodAttractionQuery": {
+      "properties": {
+        "city_name": {
+          "type": "string",
+          "title": "City Name"
+        },
+        "keyword": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Keyword"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Category"
+        },
+        "poi_level": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Poi Level"
+        }
+      },
+      "type": "object",
+      "required": [
+        "city_name"
+      ],
+      "title": "FoodAttractionQuery"
+    },
+    "GeocodeInput": {
+      "properties": {
+        "address": {
+          "type": "string",
+          "title": "Address",
+          "description": "待编码的地址文本"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "City",
+          "description": "可选城市限定，提高歧义消解"
+        }
+      },
+      "type": "object",
+      "required": [
+        "address"
+      ],
+      "title": "GeocodeInput"
+    },
+    "GeocodeItem": {
+      "properties": {
+        "formatted_address": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Formatted Address"
+        },
+        "country": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Country"
+        },
+        "province": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Province"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "City"
+        },
+        "district": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "District"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Location",
+          "description": "GCJ-02 经度,纬度"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Level"
+        },
+        "adcode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Adcode"
+        }
+      },
+      "type": "object",
+      "title": "GeocodeItem"
+    },
+    "GetNoteCommentsInput": {
+      "properties": {
+        "note_id": {
+          "type": "string",
+          "title": "Note Id",
+          "description": "笔记 ID"
+        },
+        "title_hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Title Hint",
+          "description": "兜底查找用的标题提示（不在详情页时用于搜索+点击）"
+        },
+        "xsec_token": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Xsec Token",
+          "description": "搜索结果带回的 xsec_token；不在详情页且无 title_hint 时，可用于带 token 导航到详情页以触发评论接口"
+        },
+        "max_top_level": {
+          "type": "integer",
+          "title": "Max Top Level",
+          "description": "最多一级评论数",
+          "default": 15
+        },
+        "include_sub_replies": {
+          "type": "boolean",
+          "title": "Include Sub Replies",
+          "description": "是否包含子回复",
+          "default": true
+        },
+        "max_sub_per_top": {
+          "type": "integer",
+          "title": "Max Sub Per Top",
+          "description": "每条一级评论最多子回复数",
+          "default": 5
+        }
+      },
+      "type": "object",
+      "required": [
+        "note_id"
+      ],
+      "title": "GetNoteCommentsInput"
+    },
+    "GetNoteDetailInput": {
+      "properties": {
+        "note_id": {
+          "type": "string",
+          "title": "Note Id",
+          "description": "24 字符 hex 笔记 ID"
+        },
+        "title_hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Title Hint",
+          "description": "兜底查找用的标题提示（当前页找不到卡片时用于搜索）"
+        }
+      },
+      "type": "object",
+      "required": [
+        "note_id"
+      ],
+      "title": "GetNoteDetailInput",
+      "description": "get_note_detail tool 入参。"
+    },
+    "GetNoteDetailOutput": {
+      "properties": {
+        "note_id": {
+          "type": "string",
+          "title": "Note Id",
+          "description": "笔记 ID"
+        },
+        "note_type": {
+          "type": "string",
+          "enum": [
+            "image",
+            "video"
+          ],
+          "title": "Note Type",
+          "description": "笔记类型"
+        },
+        "title": {
+          "type": "string",
+          "title": "Title",
+          "description": "笔记标题"
+        },
+        "content": {
+          "type": "string",
+          "title": "Content",
+          "description": "笔记正文"
+        },
+        "tags": {
+          "items": {
+            "$ref": "#/schemas/NoteTag"
+          },
+          "type": "array",
+          "title": "Tags",
+          "description": "标签列表"
+        },
+        "author": {
+          "$ref": "#/schemas/server__domains__xhs__shared__schemas__NoteAuthor",
+          "description": "作者信息"
+        },
+        "images": {
+          "items": {
+            "$ref": "#/schemas/server__domains__xhs__tools__get_note_detail__NoteImage"
+          },
+          "type": "array",
+          "title": "Images",
+          "description": "图片列表"
+        },
+        "interactions": {
+          "$ref": "#/schemas/NoteInteractions",
+          "description": "互动数据"
+        },
+        "publish_info": {
+          "$ref": "#/schemas/NotePublishInfo",
+          "description": "发布信息"
+        },
+        "cached_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cached At",
+          "description": "缓存时间戳（ISO8601），无缓存时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "note_id",
+        "note_type",
+        "title",
+        "content",
+        "tags",
+        "author",
+        "images",
+        "interactions",
+        "publish_info"
+      ],
+      "title": "GetNoteDetailOutput",
+      "description": "get_note_detail tool 返回（含缓存元信息）。"
+    },
+    "GetUserProfileInput": {
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "title": "User Id",
+          "description": "24 字符 hex 用户 ID"
+        },
+        "include_recent_notes": {
+          "type": "boolean",
+          "title": "Include Recent Notes",
+          "description": "是否包含最近笔记",
+          "default": true
+        },
+        "recent_notes_limit": {
+          "type": "integer",
+          "maximum": 50.0,
+          "minimum": 1.0,
+          "title": "Recent Notes Limit",
+          "description": "最近笔记数量上限",
+          "default": 10
+        }
+      },
+      "type": "object",
+      "required": [
+        "user_id"
+      ],
+      "title": "GetUserProfileInput",
+      "description": "get_user_profile tool 入参。"
+    },
+    "GetUserProfileOutput": {
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "title": "User Id",
+          "description": "用户 ID"
+        },
+        "nickname": {
+          "type": "string",
+          "title": "Nickname",
+          "description": "昵称"
+        },
+        "avatar_url": {
+          "type": "string",
+          "title": "Avatar Url",
+          "description": "头像 URL"
+        },
+        "desc": {
+          "type": "string",
+          "title": "Desc",
+          "description": "简介"
+        },
+        "gender": {
+          "type": "integer",
+          "enum": [
+            0,
+            1,
+            2
+          ],
+          "title": "Gender",
+          "description": "性别（0=未知, 1=男, 2=女）"
+        },
+        "red_id": {
+          "type": "string",
+          "title": "Red Id",
+          "description": "小红书号"
+        },
+        "ip_location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Ip Location",
+          "description": "IP 属地"
+        },
+        "tags": {
+          "items": {
+            "$ref": "#/schemas/UserTag"
+          },
+          "type": "array",
+          "title": "Tags",
+          "description": "标签列表"
+        },
+        "interactions": {
+          "$ref": "#/schemas/UserInteractions",
+          "description": "互动数据"
+        },
+        "follow_status": {
+          "type": "string",
+          "enum": [
+            "none",
+            "follow",
+            "follow_each"
+          ],
+          "title": "Follow Status",
+          "description": "关注状态"
+        },
+        "recent_notes": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/schemas/UserRecentNote"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Recent Notes",
+          "description": "最近笔记列表"
+        },
+        "cached_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cached At",
+          "description": "缓存时间戳（ISO8601），无缓存时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "user_id",
+        "nickname",
+        "avatar_url",
+        "desc",
+        "gender",
+        "red_id",
+        "tags",
+        "interactions",
+        "follow_status"
+      ],
+      "title": "GetUserProfileOutput",
+      "description": "get_user_profile tool 输出（含缓存元信息）。"
+    },
+    "HotelFanOutQuery": {
+      "properties": {
+        "dest_name": {
+          "type": "string",
+          "title": "Dest Name"
+        },
+        "check_in_date": {
+          "type": "string",
+          "title": "Check In Date"
+        },
+        "check_out_date": {
+          "type": "string",
+          "title": "Check Out Date"
+        },
+        "key_words": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Key Words"
+        },
+        "poi_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Poi Name"
+        },
+        "hotel_stars": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Hotel Stars"
+        },
+        "max_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Max Price"
+        },
+        "sort": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sort"
+        },
+        "mode": {
+          "type": "string",
+          "const": "fanout",
+          "title": "Mode"
+        },
+        "providers": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Providers"
+        }
+      },
+      "type": "object",
+      "required": [
+        "dest_name",
+        "check_in_date",
+        "check_out_date",
+        "mode",
+        "providers"
+      ],
+      "title": "HotelFanOutQuery"
+    },
+    "HotelItem": {
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Name"
+        },
+        "hotel_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Hotel Id"
+        },
+        "address": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Address"
+        },
+        "star": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Star"
+        },
+        "price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Price"
+        },
+        "latitude": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Latitude"
+        },
+        "longitude": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Longitude"
+        },
+        "detail_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Detail Url"
+        },
+        "jump_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Jump Url"
+        },
+        "brand_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Brand Name"
+        },
+        "main_pic": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Main Pic"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score"
+        },
+        "score_desc": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Score Desc"
+        },
+        "cityname": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cityname"
+        },
+        "adname": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Adname"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Category"
+        }
+      },
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "title": "HotelItem"
+    },
+    "HotelQuery": {
+      "properties": {
+        "dest_name": {
+          "type": "string",
+          "title": "Dest Name"
+        },
+        "check_in_date": {
+          "type": "string",
+          "title": "Check In Date"
+        },
+        "check_out_date": {
+          "type": "string",
+          "title": "Check Out Date"
+        },
+        "key_words": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Key Words"
+        },
+        "poi_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Poi Name"
+        },
+        "hotel_stars": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Hotel Stars"
+        },
+        "max_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Max Price"
+        },
+        "sort": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sort"
+        }
+      },
+      "type": "object",
+      "required": [
+        "dest_name",
+        "check_in_date",
+        "check_out_date"
+      ],
+      "title": "HotelQuery"
+    },
+    "MarkdownElement": {
+      "properties": {
+        "element_type": {
+          "type": "string",
+          "enum": [
+            "markdown"
+          ],
+          "title": "Element Type",
+          "description": "分段类型"
+        },
+        "text": {
+          "type": "string",
+          "title": "Text",
+          "description": "markdown 文本"
+        }
+      },
+      "type": "object",
+      "required": [
+        "element_type",
+        "text"
+      ],
+      "title": "MarkdownElement",
+      "description": "AI 回答的 markdown 分段。"
+    },
+    "NoStructuredItem": {
+      "properties": {},
+      "additionalProperties": false,
+      "type": "object",
+      "title": "NoStructuredItem",
+      "description": "ask 工具只使用 raw_markdown，items 恒为空。"
+    },
+    "NoteCommentsQuery": {
+      "properties": {
+        "note_id": {
+          "type": "string",
+          "title": "Note Id"
+        },
+        "title_hint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Title Hint"
+        },
+        "max_top_level": {
+          "type": "integer",
+          "title": "Max Top Level"
+        },
+        "include_sub_replies": {
+          "type": "boolean",
+          "title": "Include Sub Replies"
+        },
+        "max_sub_per_top": {
+          "type": "integer",
+          "title": "Max Sub Per Top"
+        },
+        "total_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Total Count"
+        },
+        "fetched_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Fetched Count"
+        }
+      },
+      "type": "object",
+      "required": [
+        "note_id",
+        "max_top_level",
+        "include_sub_replies",
+        "max_sub_per_top"
+      ],
+      "title": "NoteCommentsQuery"
+    },
+    "NoteInteractions": {
+      "properties": {
+        "like_count": {
+          "type": "integer",
+          "minimum": 0.0,
+          "title": "Like Count",
+          "description": "点赞数",
+          "default": 0
+        },
+        "collect_count": {
+          "type": "integer",
+          "minimum": 0.0,
+          "title": "Collect Count",
+          "description": "收藏数",
+          "default": 0
+        },
+        "comment_count": {
+          "type": "integer",
+          "minimum": 0.0,
+          "title": "Comment Count",
+          "description": "评论数",
+          "default": 0
+        },
+        "share_count": {
+          "type": "integer",
+          "minimum": 0.0,
+          "title": "Share Count",
+          "description": "分享数",
+          "default": 0
+        }
+      },
+      "type": "object",
+      "title": "NoteInteractions",
+      "description": "笔记互动计数。"
+    },
+    "NotePublishInfo": {
+      "properties": {
+        "date": {
+          "type": "string",
+          "title": "Date",
+          "description": "发布日期（YYYY-MM-DD，CST 时区）"
+        },
+        "ip_location": {
+          "type": "string",
+          "title": "Ip Location",
+          "description": "IP 属地"
+        }
+      },
+      "type": "object",
+      "required": [
+        "date",
+        "ip_location"
+      ],
+      "title": "NotePublishInfo",
+      "description": "笔记发布信息。"
+    },
+    "NoteTag": {
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Name",
+          "description": "标签名"
+        },
+        "search_url": {
+          "type": "string",
+          "title": "Search Url",
+          "description": "标签搜索页 URL"
+        }
+      },
+      "type": "object",
+      "required": [
+        "name",
+        "search_url"
+      ],
+      "title": "NoteTag",
+      "description": "笔记标签。"
+    },
+    "PoiItem": {
+      "properties": {
+        "id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Id"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Name"
+        },
+        "address": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Address"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Location",
+          "description": "GCJ-02 经度,纬度"
+        },
+        "typecode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Typecode"
+        },
+        "pname": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pname"
+        },
+        "cityname": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cityname"
+        },
+        "adname": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Adname"
+        }
+      },
+      "type": "object",
+      "title": "PoiItem"
+    },
+    "PoiSearchInput": {
+      "properties": {
+        "keywords": {
+          "type": "string",
+          "title": "Keywords",
+          "description": "POI 关键词"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "City",
+          "description": "可选城市限定"
+        },
+        "types": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Types",
+          "description": "可选高德 POI 类型码"
+        }
+      },
+      "type": "object",
+      "required": [
+        "keywords"
+      ],
+      "title": "PoiSearchInput"
+    },
+    "ReferencedNote": {
+      "properties": {
+        "note_id": {
+          "type": "string",
+          "title": "Note Id",
+          "description": "笔记 ID"
+        },
+        "title": {
+          "type": "string",
+          "title": "Title",
+          "description": "笔记标题"
+        },
+        "content": {
+          "type": "string",
+          "title": "Content",
+          "description": "笔记正文"
+        },
+        "author": {
+          "$ref": "#/schemas/server__domains__xhs__tools__ask_xhs_ai__NoteAuthor",
+          "description": "作者信息"
+        },
+        "time": {
+          "type": "string",
+          "title": "Time",
+          "description": "发布时间（原文格式）"
+        },
+        "like_count": {
+          "type": "integer",
+          "minimum": 0.0,
+          "title": "Like Count",
+          "description": "点赞数"
+        },
+        "note_type": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "video"
+          ],
+          "title": "Note Type",
+          "description": "笔记类型"
+        },
+        "image_list": {
+          "items": {
+            "$ref": "#/schemas/server__domains__xhs__tools__ask_xhs_ai__NoteImage"
+          },
+          "type": "array",
+          "title": "Image List",
+          "description": "图片列表"
+        },
+        "text_link": {
+          "type": "string",
+          "title": "Text Link",
+          "description": "笔记链接"
+        }
+      },
+      "type": "object",
+      "required": [
+        "note_id",
+        "title",
+        "content",
+        "author",
+        "time",
+        "like_count",
+        "note_type",
+        "image_list",
+        "text_link"
+      ],
+      "title": "ReferencedNote",
+      "description": "AI 回答引用的单条笔记（simple_data.items[]）。"
+    },
+    "ReverseGeocodeInput": {
+      "properties": {
+        "location": {
+          "type": "string",
+          "title": "Location",
+          "description": "GCJ-02 坐标，格式 \"经度,纬度\"（如 121.47,31.23）"
+        }
+      },
+      "type": "object",
+      "required": [
+        "location"
+      ],
+      "title": "ReverseGeocodeInput"
+    },
+    "ReverseGeocodeItem": {
+      "properties": {
+        "formatted_address": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Formatted Address"
+        },
+        "province": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Province"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "City"
+        },
+        "district": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "District"
+        },
+        "township": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Township"
+        },
+        "adcode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Adcode"
+        }
+      },
+      "type": "object",
+      "title": "ReverseGeocodeItem"
+    },
+    "RouteInput": {
+      "properties": {
+        "origin": {
+          "type": "string",
+          "title": "Origin",
+          "description": "起点 GCJ-02，\"经度,纬度\""
+        },
+        "destination": {
+          "type": "string",
+          "title": "Destination",
+          "description": "终点 GCJ-02，\"经度,纬度\""
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "driving",
+            "walking",
+            "transit",
+            "bicycling"
+          ],
+          "title": "Mode",
+          "description": "路径模式：driving / walking / transit / bicycling",
+          "default": "driving"
+        },
+        "city": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "City",
+          "description": "公交模式起点城市（transit 跨城时建议填写）"
+        },
+        "cityd": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Cityd",
+          "description": "公交模式终点城市（transit 跨城时建议填写）"
+        }
+      },
+      "type": "object",
+      "required": [
+        "origin",
+        "destination"
+      ],
+      "title": "RouteInput"
+    },
+    "RouteItem": {
+      "properties": {
+        "distance": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Distance"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration"
+        },
+        "walking_distance": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Walking Distance"
+        },
+        "origin": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Origin"
+        },
+        "destination": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Destination"
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "driving",
+            "walking",
+            "transit",
+            "bicycling"
+          ],
+          "title": "Mode"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/schemas/RouteStep"
+          },
+          "type": "array",
+          "title": "Steps"
+        }
+      },
+      "type": "object",
+      "required": [
+        "mode"
+      ],
+      "title": "RouteItem"
+    },
+    "RouteStep": {
+      "properties": {
+        "instruction": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Instruction"
+        },
+        "road": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Road"
+        },
+        "distance": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Distance"
+        },
+        "duration": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration"
+        },
+        "orientation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Orientation"
+        }
+      },
+      "type": "object",
+      "title": "RouteStep"
+    },
+    "SearchFlightsInput": {
+      "properties": {
+        "origin": {
+          "type": "string",
+          "title": "Origin",
+          "description": "出发城市或机场（中文全称，如 上海 / 北京）"
+        },
+        "destination": {
+          "type": "string",
+          "title": "Destination",
+          "description": "到达城市或机场（中文全称，如 北京 / 东京）"
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "title": "Date",
+          "description": "出发日，格式 YYYY-MM-DD（须为未来日期）"
+        },
+        "back_date": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Back Date",
+          "description": "返程日 YYYY-MM-DD（往返时填写）"
+        },
+        "journey_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Journey Type",
+          "description": "行程类型：1=直达，2=中转（可选）"
+        },
+        "max_price": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0.0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Max Price",
+          "description": "最高参考价（元，可选）"
+        },
+        "sort_type": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "maximum": 8.0,
+              "minimum": 1.0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sort Type",
+          "description": "排序：1 价高→低；2 推荐；3 价低→高；4 时长短→长；5 时长长→短；6 出发早→晚；7 出发晚→早；8 直达优先"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mode",
+          "description": "查询模式：省略=默认瀑布（单份 envelope）；fanout=并行多提供方，返回 envelopes[]（无跨提供方最低价裁定）"
+        },
+        "providers": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Providers",
+          "description": "显式数据提供方列表；≥2 个时自动 fan-out 并行并返回 envelopes[]。可选：fliggy / ctrip。mode=fanout 且省略时使用全部提供方"
+        }
+      },
+      "type": "object",
+      "required": [
+        "origin",
+        "destination",
+        "date"
+      ],
+      "title": "SearchFlightsInput"
+    },
+    "SearchFoodAttractionsInput": {
+      "properties": {
+        "city_name": {
+          "type": "string",
+          "title": "City Name",
+          "description": "城市名（中文，如 杭州 / 北京 / 成都）"
+        },
+        "keyword": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Keyword",
+          "description": "美食/景点关键词（可选，如 西湖 / 火锅 / 亲子）"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Category",
+          "description": "景点类目（可选，飞猪 search-poi category，如 自然风光 / 历史古迹 / 主题乐园）"
+        },
+        "poi_level": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "maximum": 5.0,
+              "minimum": 1.0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Poi Level",
+          "description": "景点等级 1–5（可选，飞猪主源）"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mode",
+          "description": "查询模式：省略=默认瀑布（单份 envelope）；fanout=并行多提供方，返回 envelopes[]（无跨提供方最低价裁定）"
+        },
+        "providers": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Providers",
+          "description": "显式数据提供方列表；≥2 个时自动 fan-out 并行并返回 envelopes[]。可选：fliggy / meituan / amap。mode=fanout 且省略时使用全部提供方"
+        }
+      },
+      "type": "object",
+      "required": [
+        "city_name"
+      ],
+      "title": "SearchFoodAttractionsInput"
+    },
+    "SearchHotelsInput": {
+      "properties": {
+        "dest_name": {
+          "type": "string",
+          "title": "Dest Name",
+          "description": "目的地（国家/省/市/区中文名，如 杭州 / 三亚）"
+        },
+        "check_in_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "title": "Check In Date",
+          "description": "入住日 YYYY-MM-DD（须为未来日期）"
+        },
+        "check_out_date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "title": "Check Out Date",
+          "description": "离店日 YYYY-MM-DD"
+        },
+        "key_words": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Key Words",
+          "description": "酒店关键词（可选）"
+        },
+        "poi_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Poi Name",
+          "description": "周边景点/地标名，用于附近筛选（可选）"
+        },
+        "hotel_stars": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Hotel Stars",
+          "description": "星级，逗号分隔 1–5（可选，如 4,5）"
+        },
+        "max_price": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0.0
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Max Price",
+          "description": "每晚最高参考价（元，可选）"
+        },
+        "sort": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sort",
+          "description": "排序：distance_asc / rate_desc / price_asc / price_desc / no_rank（可选）"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mode",
+          "description": "查询模式：省略=默认瀑布（单份 envelope）；fanout=并行多提供方，返回 envelopes[]（无跨提供方最低价裁定）"
+        },
+        "providers": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Providers",
+          "description": "显式数据提供方列表；≥2 个时自动 fan-out 并行并返回 envelopes[]。可选：fliggy / amap / meituan。mode=fanout 且省略时使用全部提供方"
+        }
+      },
+      "type": "object",
+      "required": [
+        "dest_name",
+        "check_in_date",
+        "check_out_date"
+      ],
+      "title": "SearchHotelsInput"
+    },
+    "SearchNote": {
+      "properties": {
+        "note_id": {
+          "type": "string",
+          "title": "Note Id",
+          "description": "笔记 ID（24 字符 hex）"
+        },
+        "title": {
+          "type": "string",
+          "title": "Title",
+          "description": "笔记标题"
+        },
+        "author": {
+          "$ref": "#/schemas/server__domains__xhs__shared__schemas__NoteAuthor",
+          "description": "作者信息"
+        },
+        "cover_url": {
+          "type": "string",
+          "title": "Cover Url",
+          "description": "封面图 URL"
+        },
+        "like_count": {
+          "type": "integer",
+          "minimum": 0.0,
+          "title": "Like Count",
+          "description": "点赞数"
+        },
+        "collected_count": {
+          "type": "integer",
+          "minimum": 0.0,
+          "title": "Collected Count",
+          "description": "收藏数"
+        },
+        "comment_count": {
+          "type": "integer",
+          "minimum": 0.0,
+          "title": "Comment Count",
+          "description": "评论数"
+        },
+        "share_count": {
+          "type": "integer",
+          "minimum": 0.0,
+          "title": "Share Count",
+          "description": "分享数"
+        },
+        "note_type": {
+          "type": "string",
+          "enum": [
+            "image",
+            "video"
+          ],
+          "title": "Note Type",
+          "description": "笔记类型"
+        },
+        "xsec_token": {
+          "type": "string",
+          "title": "Xsec Token",
+          "description": "小红书 feed 接口签名 token（用于后续 get_note_detail）"
+        },
+        "url": {
+          "type": "string",
+          "title": "Url",
+          "description": "笔记 URL（含 xsec_token，可直接访问）"
+        }
+      },
+      "type": "object",
+      "required": [
+        "note_id",
+        "title",
+        "author",
+        "cover_url",
+        "like_count",
+        "collected_count",
+        "comment_count",
+        "share_count",
+        "note_type",
+        "xsec_token",
+        "url"
+      ],
+      "title": "SearchNote",
+      "description": "单条搜索结果笔记。"
+    },
+    "SearchNoteInput": {
+      "properties": {
+        "query": {
+          "type": "string",
+          "title": "Query",
+          "description": "搜索关键词"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1.0,
+          "title": "Page",
+          "description": "页码，从 1 开始",
+          "default": 1
+        },
+        "page_size": {
+          "type": "integer",
+          "maximum": 50.0,
+          "minimum": 1.0,
+          "title": "Page Size",
+          "description": "每页数量",
+          "default": 20
+        },
+        "sort": {
+          "type": "string",
+          "enum": [
+            "general",
+            "time_desc",
+            "pop_desc",
+            "collect_desc",
+            "like_desc",
+            "comment_desc",
+            "share_desc"
+          ],
+          "title": "Sort",
+          "description": "排序方式。原生 sort（XHS 接口支持，影响全量结果顺序）：general=综合, time_desc=最新, pop_desc=最热（默认，综合考虑点赞/评论/收藏/分享，最接近按收藏最多）；客户端二次排序（仅在当前页内重排，base 为 pop_desc）：collect_desc=按收藏数降序, like_desc=按点赞数降序, comment_desc=按评论数降序, share_desc=按分享数降序",
+          "default": "pop_desc"
+        }
+      },
+      "type": "object",
+      "required": [
+        "query"
+      ],
+      "title": "SearchNoteInput",
+      "description": "search_note tool 入参。"
+    },
+    "SearchNoteQuery": {
+      "properties": {
+        "query": {
+          "type": "string",
+          "title": "Query",
+          "description": "搜索关键词"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1.0,
+          "title": "Page",
+          "description": "页码，从 1 开始",
+          "default": 1
+        },
+        "page_size": {
+          "type": "integer",
+          "maximum": 50.0,
+          "minimum": 1.0,
+          "title": "Page Size",
+          "description": "每页数量",
+          "default": 20
+        },
+        "sort": {
+          "type": "string",
+          "enum": [
+            "general",
+            "time_desc",
+            "pop_desc",
+            "collect_desc",
+            "like_desc",
+            "comment_desc",
+            "share_desc"
+          ],
+          "title": "Sort",
+          "description": "排序方式。原生 sort（XHS 接口支持，影响全量结果顺序）：general=综合, time_desc=最新, pop_desc=最热（默认，综合考虑点赞/评论/收藏/分享，最接近按收藏最多）；客户端二次排序（仅在当前页内重排，base 为 pop_desc）：collect_desc=按收藏数降序, like_desc=按点赞数降序, comment_desc=按评论数降序, share_desc=按分享数降序",
+          "default": "pop_desc"
+        },
+        "has_more": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Has More"
+        }
+      },
+      "type": "object",
+      "required": [
+        "query"
+      ],
+      "title": "SearchNoteQuery"
+    },
+    "SearchTrainsInput": {
+      "properties": {
+        "from_station": {
+          "type": "string",
+          "title": "From Station",
+          "description": "出发站（中文站名或三字电报码，如 上海虹桥 / AOH）"
+        },
+        "to_station": {
+          "type": "string",
+          "title": "To Station",
+          "description": "到达站（中文站名或三字电报码，如 杭州东 / HGH）"
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "title": "Date",
+          "description": "乘车日，格式 YYYY-MM-DD"
+        },
+        "purpose_codes": {
+          "type": "string",
+          "title": "Purpose Codes",
+          "description": "旅客类型：ADULT 成人票（默认）；与 12306 purpose_codes 对齐",
+          "default": "ADULT"
+        },
+        "mode": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Mode",
+          "description": "查询模式：省略=默认瀑布（单份 envelope）；fanout=并行多提供方，返回 envelopes[]（无跨提供方最低价裁定）"
+        },
+        "providers": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Providers",
+          "description": "显式数据提供方列表；≥2 个时自动 fan-out 并行并返回 envelopes[]。可选：12306 / fliggy。mode=fanout 且省略时使用全部提供方"
+        }
+      },
+      "type": "object",
+      "required": [
+        "from_station",
+        "to_station",
+        "date"
+      ],
+      "title": "SearchTrainsInput"
+    },
+    "SparkElement": {
+      "properties": {
+        "element_type": {
+          "type": "string",
+          "enum": [
+            "spark"
+          ],
+          "title": "Element Type",
+          "description": "分段类型"
+        },
+        "template_name": {
+          "type": "string",
+          "title": "Template Name",
+          "description": "模板名"
+        },
+        "notes": {
+          "items": {
+            "$ref": "#/schemas/SparkNote"
+          },
+          "type": "array",
+          "title": "Notes",
+          "description": "引用的笔记列表"
+        }
+      },
+      "type": "object",
+      "required": [
+        "element_type",
+        "template_name",
+        "notes"
+      ],
+      "title": "SparkElement",
+      "description": "AI 回答的 spark 分段（引用笔记卡片）。"
+    },
+    "SparkNote": {
+      "properties": {
+        "note_id": {
+          "type": "string",
+          "title": "Note Id",
+          "description": "笔记 ID"
+        },
+        "cover_url": {
+          "type": "string",
+          "title": "Cover Url",
+          "description": "封面图 URL"
+        },
+        "title": {
+          "type": "string",
+          "title": "Title",
+          "description": "笔记标题"
+        }
+      },
+      "type": "object",
+      "required": [
+        "note_id",
+        "cover_url",
+        "title"
+      ],
+      "title": "SparkNote",
+      "description": "Spark 分段中的笔记引用。"
+    },
+    "SubReply": {
+      "properties": {
+        "comment_id": {
+          "type": "string",
+          "title": "Comment Id",
+          "description": "回复 ID"
+        },
+        "user": {
+          "$ref": "#/schemas/CommentUser",
+          "description": "回复者信息"
+        },
+        "content": {
+          "type": "string",
+          "title": "Content",
+          "description": "回复内容"
+        },
+        "like_count": {
+          "type": "integer",
+          "minimum": 0.0,
+          "title": "Like Count",
+          "description": "点赞数"
+        },
+        "reply_to_user": {
+          "type": "string",
+          "title": "Reply To User",
+          "description": "被回复用户昵称（一级评论的作者）"
+        }
+      },
+      "type": "object",
+      "required": [
+        "comment_id",
+        "user",
+        "content",
+        "like_count",
+        "reply_to_user"
+      ],
+      "title": "SubReply",
+      "description": "子回复（二级评论）。"
+    },
+    "TrainFanOutQuery": {
+      "properties": {
+        "from_station": {
+          "type": "string",
+          "title": "From Station"
+        },
+        "to_station": {
+          "type": "string",
+          "title": "To Station"
+        },
+        "date": {
+          "type": "string",
+          "title": "Date"
+        },
+        "purpose_codes": {
+          "type": "string",
+          "title": "Purpose Codes"
+        },
+        "mode": {
+          "type": "string",
+          "const": "fanout",
+          "title": "Mode"
+        },
+        "providers": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Providers"
+        }
+      },
+      "type": "object",
+      "required": [
+        "from_station",
+        "to_station",
+        "date",
+        "purpose_codes",
+        "mode",
+        "providers"
+      ],
+      "title": "TrainFanOutQuery"
+    },
+    "TrainItem": {
+      "properties": {
+        "train_code": {
+          "type": "string",
+          "title": "Train Code"
+        },
+        "from_station": {
+          "type": "string",
+          "title": "From Station"
+        },
+        "to_station": {
+          "type": "string",
+          "title": "To Station"
+        },
+        "from_station_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "From Station Code"
+        },
+        "to_station_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "To Station Code"
+        },
+        "depart_at": {
+          "type": "string",
+          "title": "Depart At"
+        },
+        "arrive_at": {
+          "type": "string",
+          "title": "Arrive At"
+        },
+        "duration_minutes": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration Minutes"
+        },
+        "journey_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Journey Type"
+        },
+        "jump_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Jump Url"
+        },
+        "seats": {
+          "items": {
+            "$ref": "#/schemas/TrainSeat"
+          },
+          "type": "array",
+          "title": "Seats"
+        }
+      },
+      "type": "object",
+      "required": [
+        "train_code",
+        "from_station",
+        "to_station",
+        "depart_at",
+        "arrive_at"
+      ],
+      "title": "TrainItem"
+    },
+    "TrainQuery": {
+      "properties": {
+        "from_station": {
+          "type": "string",
+          "title": "From Station"
+        },
+        "to_station": {
+          "type": "string",
+          "title": "To Station"
+        },
+        "date": {
+          "type": "string",
+          "title": "Date"
+        },
+        "purpose_codes": {
+          "type": "string",
+          "title": "Purpose Codes"
+        }
+      },
+      "type": "object",
+      "required": [
+        "from_station",
+        "to_station",
+        "date",
+        "purpose_codes"
+      ],
+      "title": "TrainQuery"
+    },
+    "TrainSeat": {
+      "properties": {
+        "seat_type": {
+          "type": "string",
+          "title": "Seat Type"
+        },
+        "remaining": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Remaining"
+        },
+        "availability": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Availability"
+        },
+        "price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Price"
+        }
+      },
+      "type": "object",
+      "required": [
+        "seat_type"
+      ],
+      "title": "TrainSeat"
+    },
+    "TypedFanOutResult_FlightFanOutQuery_TypedToolEnvelope_FlightFanOutQuery__FlightItem__": {
+      "properties": {
+        "query": {
+          "$ref": "#/schemas/FlightFanOutQuery"
+        },
+        "envelopes": {
+          "items": {
+            "$ref": "#/schemas/TypedToolEnvelope_FlightFanOutQuery_FlightItem_"
+          },
+          "type": "array",
+          "title": "Envelopes",
+          "description": "每数据源一份具体 envelope"
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "顶层汇总说明（如部分源失败）；非跨源排序结论"
+        }
+      },
+      "type": "object",
+      "required": [
+        "query",
+        "envelopes"
+      ],
+      "title": "TypedFanOutResult[FlightFanOutQuery, TypedToolEnvelope[FlightFanOutQuery, FlightItem]]"
+    },
+    "TypedFanOutResult_FoodAttractionFanOutQuery_TypedToolEnvelope_FoodAttractionFanOutQuery__FoodAttractionItem__": {
+      "properties": {
+        "query": {
+          "$ref": "#/schemas/FoodAttractionFanOutQuery"
+        },
+        "envelopes": {
+          "items": {
+            "$ref": "#/schemas/TypedToolEnvelope_FoodAttractionFanOutQuery_FoodAttractionItem_"
+          },
+          "type": "array",
+          "title": "Envelopes",
+          "description": "每数据源一份具体 envelope"
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "顶层汇总说明（如部分源失败）；非跨源排序结论"
+        }
+      },
+      "type": "object",
+      "required": [
+        "query",
+        "envelopes"
+      ],
+      "title": "TypedFanOutResult[FoodAttractionFanOutQuery, TypedToolEnvelope[FoodAttractionFanOutQuery, FoodAttractionItem]]"
+    },
+    "TypedFanOutResult_HotelFanOutQuery_TypedToolEnvelope_HotelFanOutQuery__HotelItem__": {
+      "properties": {
+        "query": {
+          "$ref": "#/schemas/HotelFanOutQuery"
+        },
+        "envelopes": {
+          "items": {
+            "$ref": "#/schemas/TypedToolEnvelope_HotelFanOutQuery_HotelItem_"
+          },
+          "type": "array",
+          "title": "Envelopes",
+          "description": "每数据源一份具体 envelope"
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "顶层汇总说明（如部分源失败）；非跨源排序结论"
+        }
+      },
+      "type": "object",
+      "required": [
+        "query",
+        "envelopes"
+      ],
+      "title": "TypedFanOutResult[HotelFanOutQuery, TypedToolEnvelope[HotelFanOutQuery, HotelItem]]"
+    },
+    "TypedFanOutResult_TrainFanOutQuery_TypedToolEnvelope_TrainFanOutQuery__TrainItem__": {
+      "properties": {
+        "query": {
+          "$ref": "#/schemas/TrainFanOutQuery"
+        },
+        "envelopes": {
+          "items": {
+            "$ref": "#/schemas/TypedToolEnvelope_TrainFanOutQuery_TrainItem_"
+          },
+          "type": "array",
+          "title": "Envelopes",
+          "description": "每数据源一份具体 envelope"
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "顶层汇总说明（如部分源失败）；非跨源排序结论"
+        }
+      },
+      "type": "object",
+      "required": [
+        "query",
+        "envelopes"
+      ],
+      "title": "TypedFanOutResult[TrainFanOutQuery, TypedToolEnvelope[TrainFanOutQuery, TrainItem]]"
+    },
+    "TypedToolEnvelope_AskXhsAiInput_AskXhsAiItem_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/AskXhsAiInput"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/AskXhsAiItem"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[AskXhsAiInput, AskXhsAiItem]"
+    },
+    "TypedToolEnvelope_DistanceInput_DistanceItem_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/DistanceInput"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/DistanceItem"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[DistanceInput, DistanceItem]"
+    },
+    "TypedToolEnvelope_FlightFanOutQuery_FlightItem_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/FlightFanOutQuery"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/FlightItem"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[FlightFanOutQuery, FlightItem]"
+    },
+    "TypedToolEnvelope_FlightQuery_FlightItem_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/FlightQuery"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/FlightItem"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[FlightQuery, FlightItem]"
+    },
+    "TypedToolEnvelope_FoodAttractionFanOutQuery_FoodAttractionItem_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/FoodAttractionFanOutQuery"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/FoodAttractionItem"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[FoodAttractionFanOutQuery, FoodAttractionItem]"
+    },
+    "TypedToolEnvelope_FoodAttractionQuery_FoodAttractionItem_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/FoodAttractionQuery"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/FoodAttractionItem"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[FoodAttractionQuery, FoodAttractionItem]"
+    },
+    "TypedToolEnvelope_GeocodeInput_GeocodeItem_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/GeocodeInput"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/GeocodeItem"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[GeocodeInput, GeocodeItem]"
+    },
+    "TypedToolEnvelope_GetNoteDetailInput_GetNoteDetailOutput_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/GetNoteDetailInput"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/GetNoteDetailOutput"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[GetNoteDetailInput, GetNoteDetailOutput]"
+    },
+    "TypedToolEnvelope_GetUserProfileInput_GetUserProfileOutput_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/GetUserProfileInput"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/GetUserProfileOutput"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[GetUserProfileInput, GetUserProfileOutput]"
+    },
+    "TypedToolEnvelope_HotelFanOutQuery_HotelItem_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/HotelFanOutQuery"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/HotelItem"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[HotelFanOutQuery, HotelItem]"
+    },
+    "TypedToolEnvelope_HotelQuery_HotelItem_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/HotelQuery"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/HotelItem"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[HotelQuery, HotelItem]"
+    },
+    "TypedToolEnvelope_NoteCommentsQuery_Comment_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/NoteCommentsQuery"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/Comment"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[NoteCommentsQuery, Comment]"
+    },
+    "TypedToolEnvelope_PoiSearchInput_PoiItem_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/PoiSearchInput"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/PoiItem"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[PoiSearchInput, PoiItem]"
+    },
+    "TypedToolEnvelope_ReverseGeocodeInput_ReverseGeocodeItem_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/ReverseGeocodeInput"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/ReverseGeocodeItem"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[ReverseGeocodeInput, ReverseGeocodeItem]"
+    },
+    "TypedToolEnvelope_RouteInput_RouteItem_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/RouteInput"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/RouteItem"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[RouteInput, RouteItem]"
+    },
+    "TypedToolEnvelope_SearchNoteQuery_SearchNote_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/SearchNoteQuery"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/SearchNote"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[SearchNoteQuery, SearchNote]"
+    },
+    "TypedToolEnvelope_TrainFanOutQuery_TrainItem_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/TrainFanOutQuery"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/TrainItem"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[TrainFanOutQuery, TrainItem]"
+    },
+    "TypedToolEnvelope_TrainQuery_TrainItem_": {
+      "properties": {
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Provider",
+          "description": "数据提供方标识，如 amap / 12306 / fliggy；尚未访问提供方时为空"
+        },
+        "captured_at": {
+          "type": "string",
+          "title": "Captured At",
+          "description": "采集时间 ISO-8601"
+        },
+        "query": {
+          "$ref": "#/schemas/TrainQuery"
+        },
+        "evidence_level": {
+          "anyOf": [
+            {
+              "$ref": "#/schemas/EvidenceLevel"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "证据分级 L1–L4；失败时可空"
+        },
+        "coordinate_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Coordinate System",
+          "description": "坐标系；国内地图为 GCJ-02"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/schemas/TrainItem"
+          },
+          "type": "array",
+          "title": "Items",
+          "description": "结构化候选"
+        },
+        "raw_markdown": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Raw Markdown",
+          "description": "不可归一的原文（如 ask_*）；结构化主源为 null"
+        },
+        "degraded": {
+          "type": "boolean",
+          "title": "Degraded",
+          "description": "是否降级（上游失败或部分可用）",
+          "default": false
+        },
+        "notices": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "title": "Notices",
+          "description": "对用户可披露的短中文说明"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error",
+          "description": "稳定错误码（如 upstream_quota）；成功时为 null"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message",
+          "description": "错误简述；成功时为 null"
+        }
+      },
+      "type": "object",
+      "required": [
+        "provider",
+        "captured_at",
+        "query"
+      ],
+      "title": "TypedToolEnvelope[TrainQuery, TrainItem]"
+    },
+    "UserInteractions": {
+      "properties": {
+        "follows_count": {
+          "type": "integer",
+          "minimum": 0.0,
+          "title": "Follows Count",
+          "description": "关注数"
+        },
+        "fans_count": {
+          "type": "integer",
+          "minimum": 0.0,
+          "title": "Fans Count",
+          "description": "粉丝数"
+        },
+        "interaction_count": {
+          "type": "integer",
+          "minimum": 0.0,
+          "title": "Interaction Count",
+          "description": "获赞与收藏数"
+        }
+      },
+      "type": "object",
+      "required": [
+        "follows_count",
+        "fans_count",
+        "interaction_count"
+      ],
+      "title": "UserInteractions",
+      "description": "用户互动数据。"
+    },
+    "UserRecentNote": {
+      "properties": {
+        "note_id": {
+          "type": "string",
+          "title": "Note Id",
+          "description": "笔记 ID"
+        },
+        "title": {
+          "type": "string",
+          "title": "Title",
+          "description": "笔记标题"
+        },
+        "like_count": {
+          "type": "integer",
+          "minimum": 0.0,
+          "title": "Like Count",
+          "description": "点赞数"
+        },
+        "note_type": {
+          "type": "string",
+          "title": "Note Type",
+          "description": "笔记类型"
+        }
+      },
+      "type": "object",
+      "required": [
+        "note_id",
+        "title",
+        "like_count",
+        "note_type"
+      ],
+      "title": "UserRecentNote",
+      "description": "用户最近笔记。"
+    },
+    "UserTag": {
+      "properties": {
+        "name": {
+          "type": "string",
+          "title": "Name",
+          "description": "标签名"
+        },
+        "tag_type": {
+          "type": "string",
+          "title": "Tag Type",
+          "description": "标签类型"
+        }
+      },
+      "type": "object",
+      "required": [
+        "name",
+        "tag_type"
+      ],
+      "title": "UserTag",
+      "description": "用户标签。"
+    },
+    "server__domains__xhs__shared__schemas__NoteAuthor": {
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "title": "User Id",
+          "description": "作者用户 ID"
+        },
+        "name": {
+          "type": "string",
+          "title": "Name",
+          "description": "作者昵称"
+        },
+        "avatar_url": {
+          "type": "string",
+          "title": "Avatar Url",
+          "description": "作者头像 URL"
+        }
+      },
+      "type": "object",
+      "required": [
+        "user_id",
+        "name",
+        "avatar_url"
+      ],
+      "title": "NoteAuthor",
+      "description": "笔记/引用中的作者信息。"
+    },
+    "server__domains__xhs__tools__ask_xhs_ai__NoteAuthor": {
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "title": "User Id",
+          "description": "作者用户 ID"
+        },
+        "nick_name": {
+          "type": "string",
+          "title": "Nick Name",
+          "description": "作者昵称"
+        },
+        "avatar": {
+          "type": "string",
+          "title": "Avatar",
+          "description": "作者头像 URL"
+        }
+      },
+      "type": "object",
+      "required": [
+        "user_id",
+        "nick_name",
+        "avatar"
+      ],
+      "title": "NoteAuthor",
+      "description": "笔记作者信息（来自 AI 引用笔记）。\n\n字段名与 AI detail 原文一致（nick_name / avatar），与 shared.NoteAuthor\n（name / avatar_url）不兼容，故保留本地模型以稳定 API。"
+    },
+    "server__domains__xhs__tools__ask_xhs_ai__NoteImage": {
+      "properties": {
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Url",
+          "description": "图片 URL"
+        },
+        "url_large": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Url Large",
+          "description": "大图 URL"
+        },
+        "width": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Width",
+          "description": "宽度（像素）"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Height",
+          "description": "高度（像素）"
+        }
+      },
+      "type": "object",
+      "title": "NoteImage",
+      "description": "笔记图片（来自 AI 引用笔记）。"
+    },
+    "server__domains__xhs__tools__get_note_detail__NoteImage": {
+      "properties": {
+        "url": {
+          "type": "string",
+          "title": "Url",
+          "description": "图片 URL（缩略图）"
+        },
+        "url_large": {
+          "type": "string",
+          "title": "Url Large",
+          "description": "大图 URL"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 0.0,
+          "title": "Width",
+          "description": "宽度（像素）"
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 0.0,
+          "title": "Height",
+          "description": "高度（像素）"
+        }
+      },
+      "type": "object",
+      "required": [
+        "url",
+        "url_large",
+        "width",
+        "height"
+      ],
+      "title": "NoteImage",
+      "description": "笔记图片。"
+    }
+  },
+  "notices": [
+    "离线快照：不宣称实时；服务端 Tool Registry 仍是最终裁决者。"
+  ]
+}

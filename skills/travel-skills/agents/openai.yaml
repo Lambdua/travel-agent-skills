@@ -1,0 +1,8 @@
+# 跨宿主（Codex / OpenAI 系）适配元数据。Claude Code 不读此文件。
+interface:
+  display_name: "travel-skills"
+  short_description: "出行取数、跨平台比价、避雷口碑与多日行程规划"
+  default_prompt: "Use $travel-skills for travel queries, compare, vet, or multi-day planning."
+
+policy:
+  allow_implicit_invocation: true
